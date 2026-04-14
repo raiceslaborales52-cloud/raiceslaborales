@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#001F3F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Raíces Laborales">
+<title>Raíces Laborales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/sql-wasm.js"></script>
+<style>
+  :root {
+    --navy: #001F3F;
+    --navy-mid: #171a4a;
+    --royal: #2f2c79;
+    --sand: #e8c39e;
+    --cream: #f5e1ce;
+    --white: #ffffff;
+    --light-gray: #f0f0f5;
+    --mid-gray: #8a8aaa;
+    --danger: #c0392b;
+    --success: #27ae60;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 8px 32px rgba(0,31,63,0.22);
+    --shadow-sm: 0 2px 12px rgba(0,31,63,0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overflow-x: hidden;
+  }
+
+  /* ─── SCREENS ─── */
+  .screen {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    position: relative;
+    animation: fadeIn 0.35s ease;
+  }
+  .screen.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── LOGO ─── */
+  .logo-svg {
+    width: 110px; height: 110px;
+    filter: drop-shadow(0 4px 18px rgba(0,0,0,0.4));
+  }
+  .logo-svg-sm {
+    width: 56px; height: 56px;
+  }
+  .brand-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    line-height: 1.1;
+    text-align: center;
+    color: var(--white);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+  .brand-sub {
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    font-size: 0.9rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--sand);
+    margin-top: 4px;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    border: none; cursor: pointer; font-family: 'Lato', sans-serif;
+    font-weight: 700; transition: all 0.2s; outline: none;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-primary {
+    background: var(--white); color: var(--navy);
+    border-radius: 50px; padding: 14px 36px;
+    font-size: 0.95rem; letter-spacing: 1px;
+    box-shadow: 0 4px 20px rgba(255,255,255,0.2);
+  }
+  .btn-primary:active { transform: scale(0.97); background: var(--cream); }
+
+  .btn-navy {
+    background: var(--navy); color: var(--white);
+    border-radius: 50px; padding: 14px 36px;
+    font-size: 0.95rem; letter-spacing: 1px;
+    box-shadow: var(--shadow-sm);
+    border: 2px solid rgba(255,255,255,0.1);
+  }
+  .btn-navy:active { transform: scale(0.97); }
+
+  .btn-outline {
+    background: transparent; color: var(--navy);
+    border-radius: 50px; padding: 12px 28px;
+    font-size: 0.9rem; letter-spacing: 0.5px;
+    border: 2px solid var(--navy);
+  }
+  .btn-outline:active { background: var(--navy); color: var(--white); }
+
+  .btn-sm {
+    padding: 10px 24px; font-size: 0.85rem; border-radius: 50px;
+  }
+  .btn-danger {
+    background: var(--danger); color: var(--white);
+    border-radius: 50px; padding: 12px 28px;
+    font-size: 0.9rem; border: none;
+  }
+
+  /* ─── INPUTS ─── */
+  .input-group {
+    display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px;
+  }
+  .input-group label {
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--sand); padding-left: 4px;
+  }
+  .input-field {
+    background: rgba(255,255,255,0.1); border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: var(--radius-sm); padding: 13px 16px;
+    color: var(--white); font-family: 'Lato', sans-serif; font-size: 0.95rem;
+    outline: none; transition: all 0.2s; width: 100%;
+    -webkit-appearance: none;
+  }
+  .input-field::placeholder { color: rgba(255,255,255,0.4); }
+  .input-field:focus { border-color: var(--sand); background: rgba(255,255,255,0.15); }
+  .input-field.error { border-color: var(--danger); }
+
+  .input-white {
+    background: var(--white); border: 1.5px solid #ddd; color: var(--navy);
+    border-radius: var(--radius-sm); padding: 13px 16px;
+    font-family: 'Lato', sans-serif; font-size: 0.95rem;
+    outline: none; transition: all 0.2s; width: 100%;
+    -webkit-appearance: none;
+  }
+  .input-white::placeholder { color: var(--mid-gray); }
+  .input-white:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(0,31,63,0.1); }
+  .input-white.error { border-color: var(--danger); }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .card-white {
+    background: var(--white); border-radius: var(--radius);
+    padding: 20px; box-shadow: var(--shadow-sm);
+  }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--navy); color: var(--white);
+    padding: 12px 24px; border-radius: 50px;
+    font-size: 0.88rem; font-weight: 700;
+    box-shadow: var(--shadow); z-index: 9999;
+    transition: transform 0.3s ease;
+    border: 1px solid rgba(255,255,255,0.15);
+    white-space: nowrap; max-width: 90vw;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--danger); }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,10,30,0.7); z-index: 8000;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal-box {
+    background: var(--white); border-radius: var(--radius);
+    padding: 28px; width: 100%; max-width: 380px;
+    animation: fadeIn 0.25s ease;
+  }
+  .modal-box h3 { color: var(--navy); font-family: 'Cinzel', serif; margin-bottom: 12px; }
+  .modal-box p { color: #555; font-size: 0.9rem; margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* ─── TOPBAR ─── */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px 10px; gap: 12px;
+  }
+  .topbar-title {
+    font-family: 'Cinzel', serif; font-size: 1rem;
+    color: var(--white); flex: 1; text-align: center;
+  }
+  .icon-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--white); padding: 6px; display: flex;
+    align-items: center; justify-content: center;
+    opacity: 0.8; transition: opacity 0.2s;
+  }
+  .icon-btn:active { opacity: 0.5; }
+
+  /* ─── BOTTOM NAV ─── */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--navy); border-top: 1px solid rgba(255,255,255,0.1);
+    display: flex; z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    padding: 10px 4px 8px; cursor: pointer; gap: 3px;
+    color: rgba(255,255,255,0.4); transition: all 0.2s;
+    border: none; background: none;
+  }
+  .nav-item.active { color: var(--sand); }
+  .nav-item span { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.5px; }
+
+  /* ─── PROGRESS ─── */
+  .progress-bar {
+    width: 100%; height: 3px; background: rgba(255,255,255,0.1);
+    border-radius: 10px; margin: 8px 0 20px;
+  }
+  .progress-fill {
+    height: 100%; background: var(--sand); border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+  .step-indicator {
+    font-size: 0.75rem; color: var(--sand); letter-spacing: 1px;
+    text-transform: uppercase; font-weight: 700;
+  }
+
+  /* ─── SKILL CHIPS ─── */
+  .skills-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0;
+  }
+  .skill-chip {
+    background: var(--navy); color: var(--white);
+    border: 2px solid rgba(255,255,255,0.15); border-radius: 50px;
+    padding: 12px 10px; text-align: center; cursor: pointer;
+    font-family: 'Lato', sans-serif; font-weight: 700; font-size: 0.85rem;
+    transition: all 0.2s; letter-spacing: 0.5px;
+  }
+  .skill-chip.selected {
+    background: var(--sand); color: var(--navy);
+    border-color: var(--sand);
+  }
+  .skill-chip:active { transform: scale(0.97); }
+
+  /* ─── DASHBOARD ─── */
+  .dash-header {
+    background: linear-gradient(160deg, var(--navy) 0%, var(--royal) 100%);
+    padding: 48px 24px 24px;
+  }
+  .greeting { font-size: 0.85rem; color: var(--sand); font-weight: 300; letter-spacing: 1px; }
+  .dash-name { font-family: 'Cinzel', serif; font-size: 1.5rem; margin-top: 2px; }
+  .dash-badge {
+    display: inline-block; background: var(--sand); color: var(--navy);
+    font-size: 0.75rem; font-weight: 700; padding: 4px 14px;
+    border-radius: 50px; margin-top: 8px; letter-spacing: 0.5px;
+  }
+  .stat-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 16px 0;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius-sm); padding: 14px 10px; text-align: center;
+  }
+  .stat-num {
+    font-family: 'Cinzel', serif; font-size: 1.6rem;
+    color: var(--sand); line-height: 1;
+  }
+  .stat-label { font-size: 0.7rem; color: rgba(255,255,255,0.6); margin-top: 4px; letter-spacing: 0.5px; }
+
+  .section-title {
+    font-family: 'Cinzel', serif; font-size: 0.85rem;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--sand); margin: 20px 0 10px; padding: 0 24px;
+  }
+
+  /* ─── JOB CARDS ─── */
+  .job-card {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius); padding: 16px 20px; margin: 0 16px 10px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .job-card:active { transform: scale(0.99); background: rgba(255,255,255,0.1); }
+  .job-company { font-size: 0.75rem; color: var(--sand); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .job-title { font-family: 'Cinzel', serif; font-size: 1rem; margin: 4px 0; }
+  .job-meta { display: flex; gap: 12px; margin-top: 8px; }
+  .job-tag {
+    font-size: 0.72rem; padding: 3px 10px; border-radius: 50px; font-weight: 700;
+    background: rgba(232,195,158,0.15); color: var(--sand);
+  }
+
+  /* ─── FICHA TÉCNICA ─── */
+  .ficha-section { padding: 16px 20px; }
+  .ficha-section h3 {
+    font-family: 'Cinzel', serif; font-size: 0.85rem;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--sand); margin-bottom: 12px;
+    padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .comp-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .comp-name { font-size: 0.9rem; }
+  .level-dots { display: flex; gap: 4px; }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(255,255,255,0.2); transition: background 0.2s; cursor: pointer;
+  }
+  .dot.filled { background: var(--sand); }
+
+  /* ─── PROFILE ─── */
+  .profile-header {
+    background: linear-gradient(160deg, var(--navy) 0%, var(--royal) 100%);
+    padding: 40px 20px 32px; display: flex; flex-direction: column; align-items: center;
+  }
+  .avatar-circle {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--royal), var(--sand));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cinzel', serif; font-size: 2rem; font-weight: 700;
+    color: var(--white); margin-bottom: 12px;
+    border: 3px solid rgba(255,255,255,0.2);
+  }
+  .profile-name { font-family: 'Cinzel', serif; font-size: 1.3rem; }
+  .profile-role { color: var(--sand); font-size: 0.85rem; margin-top: 4px; }
+  .profile-menu-item {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px 24px; border-bottom: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer; transition: background 0.2s;
+    background: none; border: none; width: 100%; text-align: left; color: var(--white);
+  }
+  .profile-menu-item:active { background: rgba(255,255,255,0.06); }
+  .profile-menu-item .icon { opacity: 0.6; }
+  .profile-menu-item .label { font-size: 0.95rem; flex: 1; }
+  .profile-menu-item .arrow { opacity: 0.4; font-size: 0.8rem; }
+
+  /* ─── SCREEN-SPECIFIC ─── */
+
+  /* Landing */
+  #screen-landing {
+    background: linear-gradient(170deg, var(--navy) 0%, #001533 50%, #000820 100%);
+    align-items: center; justify-content: center; gap: 0;
+  }
+  .landing-center {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 20px; padding: 40px 32px;
+  }
+  .landing-decor {
+    position: absolute; width: 300px; height: 300px;
+    border-radius: 50%; background: radial-gradient(circle, rgba(47,44,121,0.3) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none;
+  }
+  .landing-bottom { padding: 0 32px 60px; width: 100%; }
+
+  /* Auth screens */
+  .auth-screen { background: linear-gradient(170deg, var(--navy) 0%, var(--navy-mid) 100%); }
+  .auth-top {
+    padding: 48px 28px 24px; display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .auth-form { padding: 0 28px; flex: 1; }
+  .auth-bottom { padding: 20px 28px 50px; display: flex; justify-content: flex-end; }
+
+  /* Specialty screen */
+  #screen-specialty { background: var(--light-gray); color: var(--navy); }
+  #screen-specialty .topbar { background: var(--navy); }
+  .specialty-content { padding: 20px; flex: 1; }
+  #screen-specialty .step-indicator { color: var(--royal); }
+  #screen-specialty .progress-bar { background: rgba(0,31,63,0.1); }
+  .specialty-other {
+    margin-top: 10px; width: 100%;
+    border: 2px dashed rgba(0,31,63,0.2); border-radius: var(--radius-sm);
+    padding: 12px 16px; background: transparent;
+    font-family: 'Lato', sans-serif; font-size: 0.9rem;
+    color: var(--navy); outline: none;
+  }
+  .specialty-other::placeholder { color: var(--mid-gray); }
+  #screen-specialty .auth-bottom { background: var(--light-gray); padding: 16px 20px 40px; }
+
+  /* Ficha Técnica */
+  #screen-ficha { background: linear-gradient(180deg, var(--navy) 0%, var(--navy-mid) 100%); }
+  .ficha-tabs { display: flex; margin: 0 20px 16px; gap: 8px; }
+  .ficha-tab {
+    flex: 1; padding: 10px; text-align: center;
+    border-radius: var(--radius-sm); font-size: 0.8rem;
+    font-weight: 700; letter-spacing: 0.5px; cursor: pointer;
+    border: 1.5px solid rgba(255,255,255,0.15);
+    background: transparent; color: rgba(255,255,255,0.5);
+    transition: all 0.2s;
+  }
+  .ficha-tab.active {
+    background: var(--sand); color: var(--navy);
+    border-color: var(--sand);
+  }
+  .ficha-panel { display: none; }
+  .ficha-panel.active { display: block; }
+
+  /* Dashboard */
+  #screen-dashboard { background: linear-gradient(180deg, var(--navy) 0%, var(--navy-mid) 100%); }
+  .dashboard-scroll { flex: 1; overflow-y: auto; padding-bottom: 80px; }
+
+  /* Profile */
+  #screen-profile { background: var(--navy-mid); }
+  .profile-scroll { flex: 1; overflow-y: auto; padding-bottom: 80px; }
+
+  /* Messages */
+  #screen-messages { background: var(--navy); }
+  .messages-scroll { flex: 1; overflow-y: auto; padding-bottom: 80px; }
+  .msg-item {
+    display: flex; gap: 14px; padding: 14px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer; transition: background 0.2s;
+  }
+  .msg-item:active { background: rgba(255,255,255,0.05); }
+  .msg-avatar {
+    width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--royal), var(--sand));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 1rem;
+  }
+  .msg-content { flex: 1; min-width: 0; }
+  .msg-name { font-weight: 700; font-size: 0.9rem; }
+  .msg-preview { font-size: 0.8rem; color: rgba(255,255,255,0.5); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .msg-time { font-size: 0.72rem; color: var(--sand); white-space: nowrap; }
+  .msg-unread {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--sand); flex-shrink: 0; margin-top: 6px;
+  }
+
+  /* Scroll utility */
+  .scroll-y { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .flex-1 { flex: 1; }
+  .pb-nav { padding-bottom: 80px; }
+
+  /* Decorative plant lines */
+  .deco-line {
+    position: absolute; opacity: 0.04; pointer-events: none;
+  }
+
+  /* Login existing user link */
+  .link-btn {
+    background: none; border: none; color: var(--sand);
+    font-family: 'Lato', sans-serif; font-size: 0.85rem;
+    cursor: pointer; text-decoration: underline; padding: 0;
+  }
+  .link-btn:active { opacity: 0.7; }
+
+  .text-center { text-align: center; }
+  .mt-12 { margin-top: 12px; }
+  .mt-20 { margin-top: 20px; }
+  .error-msg { color: #ff6b6b; font-size: 0.78rem; margin-top: -10px; margin-bottom: 10px; padding-left: 4px; }
+
+  /* Loading overlay */
+  .loading-overlay {
+    position: fixed; inset: 0; background: var(--navy);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 9999; gap: 20px;
+  }
+  .loading-overlay.hide { display: none; }
+  .loader {
+    width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.1);
+    border-top-color: var(--sand); border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { color: var(--sand); font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; }
+
+  select.input-field, select.input-white {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M6 8L0 0h12z' fill='%23e8c39e'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+    padding-right: 36px; appearance: none;
+  }
+  select.input-white {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M6 8L0 0h12z' fill='%23001F3F'/%3E%3C/svg%3E");
+  }
+
+  textarea.input-field {
+    resize: none; min-height: 90px; line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loading-overlay">
+  <svg class="logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="50" r="48" fill="#0d2240"/>
+    <g fill="white">
+      <path d="M50 20 C50 20 44 28 44 35 C44 40 47 43 50 43 C53 43 56 40 56 35 C56 28 50 20 50 20Z"/>
+      <path d="M50 30 C50 30 40 36 38 44 C36 50 40 54 44 53"/>
+      <path d="M50 30 C50 30 60 36 62 44 C64 50 60 54 56 53"/>
+      <path d="M46 43 L38 60 M50 43 L50 65 M54 43 L62 60"/>
+      <path d="M38 60 L30 72 M38 60 L36 74 M50 65 L48 78 M50 65 L52 78 M62 60 L60 73 M62 60 L70 72"/>
+      <circle cx="72" cy="38" r="10" fill="none" stroke="white" stroke-width="3"/>
+      <line x1="72" y1="30" x2="72" y2="46" stroke="white" stroke-width="2"/>
+      <line x1="64" y1="38" x2="80" y2="38" stroke="white" stroke-width="2"/>
+    </g>
+  </svg>
+  <div class="loader"></div>
+  <div class="loading-text">Iniciando...</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <h3 id="modal-title">Confirmar</h3>
+    <p id="modal-msg">¿Estás seguro?</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-navy btn-sm" id="modal-confirm">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!--  SCREEN 1: LANDING                        -->
+<!-- ══════════════════════════════════════════ -->
+<div class="screen active" id="screen-landing">
+  <div class="landing-decor"></div>
+  <div class="landing-center">
+    <svg class="logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="48" fill="#0d2240"/>
+      <g fill="white">
+        <path d="M50 18 C50 18 43 27 43 34 C43 40 46.5 43.5 50 43.5 C53.5 43.5 57 40 57 34 C57 27 50 18 50 18Z"/>
+        <path d="M50 28 C48 28 40 34 38 43 C36 50 39 55 43 54"/>
+        <path d="M50 28 C52 28 60 34 62 43 C64 50 61 55 57 54"/>
+        <path d="M46 44 L37 60 M50 44 L50 67 M54 44 L63 60"/>
+        <path d="M37 60 L29 73 M37 60 L35 76 M50 67 L47 80 M50 67 L53 80 M63 60 L61 74 M63 60 L71 73"/>
+        <circle cx="73" cy="36" r="9" fill="none" stroke="white" stroke-width="2.5"/>
+        <line x1="73" y1="29" x2="73" y2="43" stroke="white" stroke-width="2"/>
+        <line x1="66" y1="36" x2="80" y2="36" stroke="white" stroke-width="2"/>
+      </g>
+    </svg>
+    <div class="brand-title">RAÍCES<br>LABORALES</div>
+    <div class="brand-sub">Conecta tu talento</div>
+  </div>
+  <div class="landing-bottom">
+    <button class="btn btn-primary" style="width:100%; font-size:1rem; padding:16px;" onclick="goTo('screen-register1')">
+      Regístrate
+    </button>
+    <div class="text-center mt-12">
+      <button class="link-btn" onclick="goTo('screen-login')">¿Ya tienes cuenta? Inicia sesión</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!--  SCREEN: LOGIN                            -->
+<!-- ══════════════════════════════════════════ -->
+<div class="screen auth-screen" id="screen-login">
+  <div class="auth-top">
+    <button class="icon-btn" onclick="goBack()" style="align-self:flex-start;">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <svg class="logo-svg-sm" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="48" fill="#0d2240"/>
+      <g fill="white" transform="scale(0.9) translate(5,5)">
+        <path d="M50 18 C50 18 43 27 43 34 C43 40 46.5 43.5 50 43.5 C53.5 43.5 57 40 57 34 C57 27 50 18 50 18Z"/>
+        <path d="M50 28 C48 28 40 34 38 43 C36 50 39 55 43 54"/>
+        <path d="M50 28 C52 28 60 34 62 43 C64 50 61 55 57 54"/>
+        <path d="M46 44 L37 60 M50 44 L50 67 M54 44 L63 60"/>
+        <path d="M37 60 L29 73 M37 60 L35 76 M50 67 L47 80 M50 67 L53 80 M63 60 L61 74 M63 60 L71 73"/>
+      </g>
+    </svg>
+    <div class="brand-title" style="font-size:1.3rem;">Raíces Laborales</div>
+    <div style="color:var(--sand); font-size:0.95rem; font-weight:300; margin-top:-8px;">Iniciar Sesión</div>
+  </div>
+  <div class="auth-form">
+    <div class="input-group">
+      <label>Correo Electrónico</label>
+      <input class="input-field" type="email" id="login-email" placeholder="tucorreo@email.com" autocomplete="email">
+    </div>
+    <div class="input-group">
+      <label>Contraseña</label>
+      <input class="input-field" type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <div class="text-center mt-20">
+      <button class="link-btn" onclick="showForgotModal()">¿Olvidaste tu contraseña?</button>
+    </div>
+  </div>
+  <div class="auth-bottom">
+    <button class="btn btn-primary" onclick="doLogin()">Iniciar Sesión</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!--  SCREEN 2: REGISTER STEP 1 - CREDENTIALS -->
+<!-- ══════════════════════════════════════════ -->
+<div class="screen auth-screen" id="screen-register1">
+  <div class="auth-top">
+    <button class="icon-btn" onclick="goBack()" style="align-self:flex-start;">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <svg class="logo-svg-sm" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="48" fill="#0d2240"/>
+      <g fill="white" transform="scale(0.9) translate(5,5)">
+        <path d="M50 18 C50 18 43 27 43 34 C43 40 46.5 43.5 50 43.5 C53.5 43.5 57 40 57 34 C57 27 50 18 50 18Z"/>
+        <path d="M50 28 C48 28 40 34 38 43 C36 50 39 55 43 54"/>
+        <path d="M50 28 C52 28 60 34 62 43 C64 50 61 55 57 54"/>
+        <path d="M46 44 L37 60 M50 44 L50 67 M54 44 L63 60"/>
+        <path d="M37 60 L29 73 M37 60 L35 76 M50 67 L47 80 M50 67 L53 80 M63 60 L61 74 M63 60 L71 73"/>
+      </g>
+    </svg>
+    <div class="step-indicator">Paso 1 de 4</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div>
+  </div>
+  <div class="auth-form">
+    <div class="input-group">
+      <label>Nombre Completo</label>
+      <input class="input-field" type="text" id="r1-fullname" placeholder="Nombre y Apellido" autocomplete="name">
+    </div>
+    <div class="input-group">
+      <label>Contraseña</label>
+      <input class="input-field" type="password" id="r1-pass" placeholder="Mínimo 6 caracteres">
+    </div>
+    <div class="input-group">
+      <label>Confirmar Contraseña</label>
+      <input class="input-field" type="password" id="r1-pass2" placeholder="Repite tu contraseña">
+    </div>
+  </div>
+  <div class="auth-bottom">
+    <button class="btn btn-primary btn-sm" onclick="validateStep1()">Siguiente →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!--  SCREEN 3: REGISTER STEP 2 - TECH DATA   -->
+<!-- ══════════════════════════════════════════ -->
+<div class="screen auth-screen" id="screen-register2">
+  <div class="topbar">
+    <button class="icon-btn" onclick="goBack()">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="topbar-title" style="font-family:'Cinzel',serif; letter-spacing:1px;">DATOS TÉCNICOS</div>
+    <div style="width:34px;"></div>
+  </div>
+  <div style="padding: 0 28px 8px;">
+    <div class="step-indicator">Paso 2 de 4</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+  </div>
+  <div class="auth-form">
+    <div class="input-group">
+      <label>Nombre</label>
+      <input class="input-field" type="text" id="r2-nombre" placeholder="Tu nombre" autocomplete="given-name">
+    </div>
+    <div class="input-group">
+      <label>Apellido</label>
+      <input class="input-field" type="text" id="r2-apellido" placeholder="Tu apellido" autocomplete="family-name">
+    </div>
+    <div class="input-group">
+      <label>Correo Electrónico</label>
+      <input class="input-field" type="email" id="r2-email" placeholder="tucorreo@email.com" autocomplete="email">
+    </div>
+    <div class="input-group">
+      <label>Teléfono</label>
+      <input class="input-field" type="tel" id="r2-tel" placeholder="+58 412 0000000" autocomplete="tel">
+    </div>
+    <div class="input-group">
+      <label>Ciudad</label>
+      <input class="input-field" type="text" id="r2-ciudad" placeholder="Tu ciudad">
+    </div>
+  </div>
+  <div class="auth-bottom">
+    <button class="btn btn-primary btn-sm" onclick="validateStep2()">Siguiente →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!--  SCREEN 4: SPECIALTY SELECTION            -->
+<!-- ══════════════════════════════════════════ -->
+<div class="screen" id="screen-specialty">
+  <div class="topbar" style="background:var(--navy);">
+    <button class="icon-btn" onclick="goBack()">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="topbar-title" style="color:white; font-family:'Cinzel',serif; letter-spacing:1px;">ESPECIALIDAD</div>
+    <div style="width:34px;"></div>
+  </div>
+  <div style="padding: 0 20px 8px; background:var(--navy);">
+    <div class="step-indicator">Paso 3 de 4</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+  </div>
+  <div class="specialty-content scroll-y" style="color:var(--navy);">
+    <p style="font-size:0.85rem; color:var(--royal); margin-bottom:16px; font-weight:300;">
+      Selecciona tu(s) área(s) de especialización. Puedes elegir más de una.
+    </p>
+    <div class="skills-grid">
+      <button class="skill-chip" onclick="toggleSkill(this)" data-skill="Electricidad">⚡ Electricidad</button>
+      <button class="skill-chip" onclick="toggleSkill(this)" data-skill="Administración">📋 Administración</button>
+      <button class="skill-chip" onclick="toggleSkill(this)" data-skill="Carpintería">🪵 Carpintería</button>
+      <button class="skill-chip" onclick="toggleSkill(this)" data-skill="Soldadura">🔧 Soldadura</button>
+      <button class="skill-chip" onclick="toggleSkill(this)" data-skill="Plomería">🚿 Plomería</button>
+      <button class="skill-chip" onclick="toggleSkill(this)" data-skill="Aire Acondicionado">❄️ Aire Acond.</button>
+      <button class="skill-chip" onclick="toggleSkill(this)" data-skill="Mecánica">⚙️ Mecánica</button>
+      <button class="skill-chip" onclick="toggleSkill(this)" data-skill="Jardinería">🌱 Jardinería</button>
+      <button class="skill-chip" onclick="toggleSkill(this)" data-skill="Mantenimiento">🛠️ Mantenimiento</button>
+      <button class="skill-chip" onclick="toggleSkill(this)" data-skill="Contaduría">💰 Contaduría</button>
+    </div>
+    <input class="specialty-other" type="text" id="specialty-other" placeholder="Otra especialidad... (opcional)">
+  </div>
+  <div class="auth-bottom" style="background:var(--light-gray);">
+    <button class="btn btn-navy btn-sm" onclick="validateStep3()">Siguiente →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!--  SCREEN 5: FICHA TÉCNICA                  -->
+<!-- ══════════════════════════════════════════ -->
+<div class="screen" id="screen-ficha">
+  <div class="topbar">
+    <button class="icon-btn" onclick="goBack()">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="topbar-title">FICHA TÉCNICA</div>
+    <div style="width:34px;"></div>
+  </div>
+  <div style="padding: 0 20px 8px;">
+    <div class="step-indicator">Paso 4 de 4</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+  </div>
+  <div class="ficha-tabs">
+    <button class="ficha-tab active" onclick="switchTab(this,'tab-competencias')">Competencias</button>
+    <button class="ficha-tab" onclick="switchTab(this,'tab-experiencia')">Experiencia</button>
+    <button class="ficha-tab" onclick="switchTab(this,'tab-herramientas')">Herramientas</button>
+  </div>
+  <div class="flex-1 scroll-y" style="padding: 0 0 100px;">
+    <!-- TAB 1: COMPETENCIAS -->
+    <div class="ficha-panel active" id="tab-competencias">
+      <div class="ficha-section">
+        <h3>Nivel de Competencias</h3>
+        <p style="font-size:0.8rem; color:var(--mid-gray); margin-bottom:12px;">Toca los puntos para indicar tu nivel (1–5)</p>
+        <div id="comp-list"></div>
+      </div>
+      <div class="ficha-section" style="margin-top:4px;">
+        <h3>Horas de Práctica</h3>
+        <div class="input-group">
+          <label style="color:var(--sand);">Total de horas estimadas</label>
+          <input class="input-field" type="number" id="horas-practica" placeholder="Ej: 120" min="0">
+        </div>
+      </div>
+    </div>
+    <!-- TAB 2: EXPERIENCIA -->
+    <div class="ficha-panel" id="tab-experiencia">
+      <div class="ficha-section">
+        <h3>Formación Académica</h3>
+        <div class="input-group">
+          <label style="color:var(--sand);">Institución</label>
+          <input class="input-field" type="text" id="institucion" placeholder="Nombre de la institución">
+        </div>
+        <div class="input-group">
+          <label style="color:var(--sand);">Título / Carrera</label>
+          <input class="input-field" type="text" id="titulo" placeholder="Tu título o carrera">
+        </div>
+        <div class="input-group">
+          <label style="color:var(--sand);">Año de Graduación</label>
+          <input class="input-field" type="number" id="anio-grad" placeholder="2024" min="1990" max="2030">
+        </div>
+      </div>
+      <div class="ficha-section">
+        <h3>Descripción Personal</h3>
+        <div class="input-group">
+          <label style="color:var(--sand);">Sobre ti</label>
+          <textarea class="input-field" id="descripcion" placeholder="Describe brevemente tu perfil profesional, motivaciones y objetivos laborales..."></textarea>
+        </div>
+      </div>
+    </div>
+    <!-- TAB 3: HERRAMIENTAS -->
+    <div class="ficha-panel" id="tab-herramientas">
+      <div class="ficha-section">
+        <h3>Herramientas y Software</h3>
+        <p style="font-size:0.8rem; color:var(--mid-gray); margin-bottom:16px;">Lista las herramientas, equipos o software que manejas</p>
+        <div id="herr-list"></div>
+        <button class="btn btn-outline" style="width:100%; margin-top:12px; color:var(--sand); border-color:var(--sand);" onclick="addHerramienta()">
+          + Agregar Herramienta
+        </button>
+      </div>
+    </div>
+  </div>
+  <div style="position:fixed; bottom:0; left:0; right:0; padding:14px 20px 36px; background:linear-gradient(to top, var(--navy-mid) 80%, transparent);">
+    <button class="btn btn-primary" style="width:100%;" onclick="submitFicha()">
+      ✓ Completar Registro
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!--  DASHBOARD (Main App)                     -->
+<!-- ══════════════════════════════════════════ -->
+<div class="screen" id="screen-dashboard">
+  <div class="dashboard-scroll">
+    <div class="dash-header">
+      <div class="greeting">Bienvenido de vuelta,</div>
+      <div class="dash-name" id="dash-name">Cargando...</div>
+      <div class="dash-badge" id="dash-specialty">Sin especialidad</div>
+      <div class="stat-row" style="margin-top:20px;">
+        <div class="stat-card"><div class="stat-num" id="stat-views">0</div><div class="stat-label">Vistas</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-apps">0</div><div class="stat-label">Postulaciones</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-match">0</div><div class="stat-label">Matches</div></div>
+      </div>
+    </div>
+    <div class="section-title">Oportunidades Recientes</div>
+    <div id="jobs-list"></div>
+    <div class="section-title">Mis Postulaciones</div>
+    <div id="my-apps-list"></div>
+  </div>
+  <div class="bottom-nav" id="bottom-nav-dash">
+    <button class="nav-item active" onclick="switchNav('dash','dashboard')">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      <span>Inicio</span>
+    </button>
+    <button class="nav-item" onclick="switchNav('search','messages')">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <span>Mensajes</span>
+    </button>
+    <button class="nav-item" onclick="switchNav('ficha-view','ficha-view')">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+      <span>Mi Ficha</span>
+    </button>
+    <button class="nav-item" onclick="switchNav('profile','profile')">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Perfil</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!--  MESSAGES                                 -->
+<!-- ══════════════════════════════════════════ -->
+<div class="screen" id="screen-messages">
+  <div class="topbar" style="padding-top:48px; padding-bottom:16px;">
+    <div style="width:34px;"></div>
+    <div class="topbar-title" style="font-family:'Cinzel',serif; font-size:1.1rem; letter-spacing:1px;">Mensajes</div>
+    <div style="width:34px;"></div>
+  </div>
+  <div class="messages-scroll">
+    <div class="msg-item">
+      <div class="msg-avatar">RL</div>
+      <div class="msg-content">
+        <div class="msg-name">Raíces Laborales</div>
+        <div class="msg-preview">¡Bienvenido a la plataforma! Tu perfil ha sido registrado exitosamente.</div>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+        <div class="msg-time">Hoy</div>
+        <div class="msg-unread"></div>
+      </div>
+    </div>
+    <div style="text-align:center; padding:40px 20px; color:rgba(255,255,255,0.3);">
+      <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="margin-bottom:12px; opacity:0.4;"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <div style="font-size:0.85rem;">Las empresas te contactarán aquí cuando<br>estén interesadas en tu perfil.</div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="switchNav('dash','dashboard')">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      <span>Inicio</span>
+    </button>
+    <button class="nav-item active" onclick="switchNav('search','messages')">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <span>Mensajes</span>
+    </button>
+    <button class="nav-item" onclick="switchNav('ficha-view','ficha-view')">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+      <span>Mi Ficha</span>
+    </button>
+    <button class="nav-item" onclick="switchNav('profile','profile')">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Perfil</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!--  FICHA VIEW (Read mode)                   -->
+<!-- ══════════════════════════════════════════ -->
+<div class="screen" id="screen-ficha-view">
+  <div class="topbar" style="padding-top:48px; padding-bottom:16px;">
+    <div style="width:34px;"></div>
+    <div class="topbar-title" style="font-family:'Cinzel',serif; font-size:1.1rem;">Mi Ficha</div>
+    <button class="icon-btn" onclick="goTo('screen-ficha-edit')">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    </button>
+  </div>
+  <div class="flex-1 scroll-y pb-nav" id="ficha-view-content">
+    <div style="text-align:center; padding:60px 20px; color:rgba(255,255,255,0.4);">
+      <div style="font-size:0.9rem;">Completa tu registro para ver tu ficha técnica.</div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="switchNav('dash','dashboard')">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      <span>Inicio</span>
+    </button>
+    <button class="nav-item" onclick="switchNav('search','messages')">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <span>Mensajes</span>
+    </button>
+    <button class="nav-item active" onclick="switchNav('ficha-view','ficha-view')">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+      <span>Mi Ficha</span>
+    </button>
+    <button class="nav-item" onclick="switchNav('profile','profile')">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Perfil</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!--  PROFILE                                  -->
+<!-- ══════════════════════════════════════════ -->
+<div class="screen" id="screen-profile">
+  <div class="profile-scroll">
+    <div class="profile-header" style="padding-top:52px;">
+      <div class="avatar-circle" id="profile-avatar">?</div>
+      <div class="profile-name" id="profile-name-display">---</div>
+      <div class="profile-role" id="profile-role-display">Sin especialidad</div>
+    </div>
+    <div style="margin-top:8px;">
+      <button class="profile-menu-item" onclick="goTo('screen-edit-profile')">
+        <span class="icon">✏️</span>
+        <span class="label">Editar Perfil</span>
+        <span class="arrow">›</span>
+      </button>
+      <button class="profile-menu-item" onclick="showChangePassModal()">
+        <span class="icon">🔒</span>
+        <span class="label">Cambiar Contraseña</span>
+        <span class="arrow">›</span>
+      </button>
+      <button class="profile-menu-item" onclick="goTo('screen-ficha-view')">
+        <span class="icon">📄</span>
+        <span class="label">Ver Mi Ficha Técnica</span>
+        <span class="arrow">›</span>
+      </button>
+      <button class="profile-menu-item" onclick="showAbout()">
+        <span class="icon">ℹ️</span>
+        <span class="label">Acerca de Raíces Laborales</span>
+        <span class="arrow">›</span>
+      </button>
+      <button class="profile-menu-item" onclick="confirmLogout()" style="color:var(--danger);">
+        <span class="icon">🚪</span>
+        <span class="label" style="color:#ff6b6b;">Cerrar Sesión</span>
+        <span class="arrow" style="color:#ff6b6b;">›</span>
+      </button>
+    </div>
+    <div style="text-align:center; padding:24px; color:rgba(255,255,255,0.25); font-size:0.75rem;">
+      Raíces Laborales v1.0 — Conecta tu talento
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="switchNav('dash','dashboard')">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      <span>Inicio</span>
+    </button>
+    <button class="nav-item" onclick="switchNav('search','messages')">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <span>Mensajes</span>
+    </button>
+    <button class="nav-item" onclick="switchNav('ficha-view','ficha-view')">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+      <span>Mi Ficha</span>
+    </button>
+    <button class="nav-item active" onclick="switchNav('profile','profile')">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Perfil</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!--  EDIT PROFILE SCREEN                      -->
+<!-- ══════════════════════════════════════════ -->
+<div class="screen auth-screen" id="screen-edit-profile">
+  <div class="topbar" style="padding-top:48px;">
+    <button class="icon-btn" onclick="goBack()">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="topbar-title">Editar Perfil</div>
+    <div style="width:34px;"></div>
+  </div>
+  <div class="auth-form" style="margin-top:20px;">
+    <div class="input-group">
+      <label>Nombre</label>
+      <input class="input-field" type="text" id="edit-nombre" placeholder="Tu nombre">
+    </div>
+    <div class="input-group">
+      <label>Apellido</label>
+      <input class="input-field" type="text" id="edit-apellido" placeholder="Tu apellido">
+    </div>
+    <div class="input-group">
+      <label>Correo Electrónico</label>
+      <input class="input-field" type="email" id="edit-email" placeholder="tucorreo@email.com">
+    </div>
+    <div class="input-group">
+      <label>Teléfono</label>
+      <input class="input-field" type="tel" id="edit-tel" placeholder="+58 412 0000000">
+    </div>
+    <div class="input-group">
+      <label>Ciudad</label>
+      <input class="input-field" type="text" id="edit-ciudad" placeholder="Tu ciudad">
+    </div>
+  </div>
+  <div class="auth-bottom">
+    <button class="btn btn-primary" onclick="saveProfile()">Guardar Cambios</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!--  JOB DETAIL SCREEN                        -->
+<!-- ══════════════════════════════════════════ -->
+<div class="screen" id="screen-job-detail" style="background:var(--navy-mid);">
+  <div class="topbar" style="padding-top:48px;">
+    <button class="icon-btn" onclick="goBack()">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="topbar-title">Detalle</div>
+    <div style="width:34px;"></div>
+  </div>
+  <div class="flex-1 scroll-y" id="job-detail-content" style="padding:20px 20px 100px;"></div>
+  <div style="position:fixed; bottom:0; left:0; right:0; padding:14px 20px 36px; background:linear-gradient(to top, var(--navy-mid) 80%, transparent);">
+    <button class="btn btn-primary" style="width:100%;" id="apply-btn" onclick="applyToJob()">
+      Postularme →
+    </button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DATABASE LAYER (sql.js in-browser SQLite)
+// ══════════════════════════════════════════════
+let db = null;
+let currentUserId = null;
+let tempReg = {};
+let selectedSkills = [];
+let herramientaCount = 0;
+let currentJobId = null;
+let screenHistory = ['screen-landing'];
+
+// Sample jobs data
+const SAMPLE_JOBS = [
+  { id:1, company:'Constructora Andes C.A.', title:'Técnico Electricista', type:'Pasantía', location:'Caracas', salary:'$150/mes', desc:'Buscamos técnico electricista para instalaciones residenciales y comerciales. Trabajo en equipo, responsable y proactivo.', req:'Conocimientos en instalaciones eléctricas, lectura de planos. Recién graduado o con poca experiencia.', specialty:'Electricidad' },
+  { id:2, company:'AgroVerde S.A.', title:'Asistente de Jardinería', type:'Empleo', location:'Valencia', salary:'$200/mes', desc:'Empresa de paisajismo busca asistente para mantenimiento de jardines en conjuntos residenciales.', req:'Conocimientos básicos de jardinería, mantenimiento de jardines y plantas ornamentales.', specialty:'Jardinería' },
+  { id:3, company:'TechService Plus', title:'Técnico en Aire Acond.', type:'Pasantía', location:'Maracaibo', salary:'$120/mes', desc:'Empresa de mantenimiento de equipos de climatización busca aprendiz para reparación e instalación.', req:'Estudiante o graduado de técnico medio. Conocimientos básicos de refrigeración.', specialty:'Aire Acondicionado' },
+  { id:4, company:'Maderas del Sur', title:'Aprendiz de Carpintería', type:'Empleo', location:'Barquisimeto', salary:'$180/mes', desc:'Taller artesanal busca aprendiz comprometido para fabricación de muebles y piezas a medida.', req:'Interés en el oficio. Se capacita al candidato. Actitud de aprendizaje.', specialty:'Carpintería' },
+  { id:5, company:'ContaFirm Asesores', title:'Aux. de Contaduría', type:'Pasantía', location:'Caracas', salary:'$130/mes', desc:'Firma contable ofrece pasantía remunerada para estudiantes o recién graduados de Contaduría.', req:'Cursando o recién graduado de TSU o Licenciatura en Contaduría. Manejo de Excel.', specialty:'Contaduría' },
+];
+
+async function initDB() {
+  const SQL = await initSqlJs({
+    locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/${file}`
+  });
+
+  // Try to load from localStorage
+  const saved = localStorage.getItem('raices-db');
+  if (saved) {
+    const uint8 = new Uint8Array(JSON.parse(saved));
+    db = new SQL.Database(uint8);
+  } else {
+    db = new SQL.Database();
+  }
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      fullname TEXT NOT NULL,
+      nombre TEXT,
+      apellido TEXT,
+      email TEXT UNIQUE,
+      telefono TEXT,
+      ciudad TEXT,
+      password TEXT NOT NULL,
+      specialties TEXT,
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS fichas (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER UNIQUE,
+      competencias TEXT,
+      horas_practica INTEGER DEFAULT 0,
+      institucion TEXT,
+      titulo TEXT,
+      anio_graduacion INTEGER,
+      descripcion TEXT,
+      herramientas TEXT,
+      updated_at TEXT DEFAULT (datetime('now')),
+      FOREIGN KEY(user_id) REFERENCES users(id)
+    );
+    CREATE TABLE IF NOT EXISTS aplicaciones (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER,
+      job_id INTEGER,
+      job_title TEXT,
+      company TEXT,
+      status TEXT DEFAULT 'Enviada',
+      applied_at TEXT DEFAULT (datetime('now')),
+      UNIQUE(user_id, job_id)
+    );
+  `);
+
+  saveDB();
+
+  // Check if session persisted
+  const uid = localStorage.getItem('raices-uid');
+  if (uid) {
+    const r = db.exec(`SELECT * FROM users WHERE id = ${uid}`);
+    if (r.length && r[0].values.length) {
+      currentUserId = parseInt(uid);
+      loadDashboard();
+      goTo('screen-dashboard');
+    } else {
+      document.getElementById('loading-overlay').classList.add('hide');
+    }
+  } else {
+    document.getElementById('loading-overlay').classList.add('hide');
+  }
+}
+
+function saveDB() {
+  const data = db.export();
+  localStorage.setItem('raices-db', JSON.stringify(Array.from(data)));
+}
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+function goTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  if (screenHistory[screenHistory.length-1] !== screenId) {
+    screenHistory.push(screenId);
+  }
+  window.scrollTo(0,0);
+  document.getElementById('loading-overlay').classList.add('hide');
+}
+
+function goBack() {
+  if (screenHistory.length > 1) {
+    screenHistory.pop();
+    const prev = screenHistory[screenHistory.length-1];
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(prev).classList.add('active');
+  }
+}
+
+function switchNav(tab, screen) {
+  goTo('screen-' + screen);
+  if (screen === 'ficha-view') loadFichaView();
+  if (screen === 'profile') loadProfile();
+  if (screen === 'dashboard') loadDashboard();
+  // Update nav highlights
+  const navItems = document.querySelectorAll('.nav-item');
+  navItems.forEach(n => n.classList.remove('active'));
+  event && event.currentTarget && event.currentTarget.classList.add('active');
+}
+
+// ══════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type;
+  void t.offsetWidth;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ══════════════════════════════════════════════
+//  MODAL
+// ══════════════════════════════════════════════
+let modalCallback = null;
+function showModal(title, msg, onConfirm) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-msg').textContent = msg;
+  document.getElementById('modal').classList.add('active');
+  modalCallback = onConfirm;
+  document.getElementById('modal-confirm').onclick = () => { closeModal(); onConfirm && onConfirm(); };
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+}
+
+// ══════════════════════════════════════════════
+//  REGISTER FLOW
+// ══════════════════════════════════════════════
+function validateStep1() {
+  const fullname = document.getElementById('r1-fullname').value.trim();
+  const pass = document.getElementById('r1-pass').value;
+  const pass2 = document.getElementById('r1-pass2').value;
+
+  if (!fullname) { showToast('Ingresa tu nombre completo', 'error'); return; }
+  if (pass.length < 6) { showToast('La contraseña debe tener mínimo 6 caracteres', 'error'); return; }
+  if (pass !== pass2) { showToast('Las contraseñas no coinciden', 'error'); return; }
+
+  tempReg.fullname = fullname;
+  tempReg.password = pass;
+  goTo('screen-register2');
+}
+
+function validateStep2() {
+  const nombre = document.getElementById('r2-nombre').value.trim();
+  const apellido = document.getElementById('r2-apellido').value.trim();
+  const email = document.getElementById('r2-email').value.trim();
+  const tel = document.getElementById('r2-tel').value.trim();
+  const ciudad = document.getElementById('r2-ciudad').value.trim();
+
+  if (!nombre || !apellido) { showToast('Ingresa tu nombre y apellido', 'error'); return; }
+  if (!email || !email.includes('@')) { showToast('Ingresa un correo válido', 'error'); return; }
+
+  // Check email uniqueness
+  const r = db.exec(`SELECT id FROM users WHERE email = '${email.replace(/'/g,"''")}'`);
+  if (r.length && r[0].values.length) { showToast('Este correo ya está registrado', 'error'); return; }
+
+  tempReg.nombre = nombre;
+  tempReg.apellido = apellido;
+  tempReg.email = email;
+  tempReg.telefono = tel;
+  tempReg.ciudad = ciudad;
+
+  selectedSkills = [];
+  goTo('screen-specialty');
+}
+
+function toggleSkill(el) {
+  const skill = el.dataset.skill;
+  if (el.classList.contains('selected')) {
+    el.classList.remove('selected');
+    selectedSkills = selectedSkills.filter(s => s !== skill);
+  } else {
+    el.classList.add('selected');
+    selectedSkills.push(skill);
+  }
+}
+
+function validateStep3() {
+  const other = document.getElementById('specialty-other').value.trim();
+  if (other) selectedSkills.push(other);
+  if (selectedSkills.length === 0) { showToast('Selecciona al menos una especialidad', 'error'); return; }
+  tempReg.specialties = selectedSkills.join(', ');
+  buildFichaPanel();
+  goTo('screen-ficha');
+}
+
+function buildFichaPanel() {
+  const compList = document.getElementById('comp-list');
+  compList.innerHTML = '';
+  selectedSkills.forEach(skill => {
+    const row = document.createElement('div');
+    row.className = 'comp-row';
+    row.innerHTML = `
+      <span class="comp-name">${skill}</span>
+      <div class="level-dots" data-skill="${skill}">
+        ${[1,2,3,4,5].map(i => `<div class="dot" onclick="setLevel(this,${i})" data-level="${i}"></div>`).join('')}
+      </div>
+    `;
+    compList.appendChild(row);
+  });
+
+  // Init herramientas
+  herramientaCount = 0;
+  document.getElementById('herr-list').innerHTML = '';
+  addHerramienta();
+}
+
+function setLevel(dot, level) {
+  const container = dot.closest('.level-dots');
+  container.querySelectorAll('.dot').forEach((d,i) => {
+    d.classList.toggle('filled', i < level);
+  });
+}
+
+function addHerramienta() {
+  herramientaCount++;
+  const div = document.createElement('div');
+  div.className = 'input-group';
+  div.id = `herr-${herramientaCount}`;
+  div.innerHTML = `
+    <div style="display:flex; gap:8px; align-items:center;">
+      <input class="input-field" type="text" placeholder="Ej: AutoCAD, Taladro, Excel..." style="flex:1;">
+      <button onclick="removeHerr(${herramientaCount})" style="background:none; border:none; color:var(--sand); font-size:1.3rem; cursor:pointer; padding:4px;">✕</button>
+    </div>
+  `;
+  document.getElementById('herr-list').appendChild(div);
+}
+
+function removeHerr(id) {
+  const el = document.getElementById(`herr-${id}`);
+  if (el) el.remove();
+}
+
+function switchTab(btn, tabId) {
+  document.querySelectorAll('.ficha-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.ficha-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+function submitFicha() {
+  // Gather competencias
+  const comps = {};
+  document.querySelectorAll('#comp-list .comp-row').forEach(row => {
+    const skill = row.querySelector('.comp-name').textContent;
+    const filled = row.querySelectorAll('.dot.filled').length;
+    comps[skill] = filled;
+  });
+
+  const horas = parseInt(document.getElementById('horas-practica').value) || 0;
+  const institucion = document.getElementById('institucion').value.trim();
+  const titulo = document.getElementById('titulo').value.trim();
+  const anio = parseInt(document.getElementById('anio-grad').value) || null;
+  const desc = document.getElementById('descripcion').value.trim();
+
+  const herrs = [];
+  document.querySelectorAll('#herr-list input').forEach(i => {
+    if (i.value.trim()) herrs.push(i.value.trim());
+  });
+
+  // Insert user
+  try {
+    db.run(`INSERT INTO users (fullname, nombre, apellido, email, telefono, ciudad, password, specialties)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [tempReg.fullname, tempReg.nombre, tempReg.apellido, tempReg.email,
+       tempReg.telefono || '', tempReg.ciudad || '', tempReg.password, tempReg.specialties]
+    );
+
+    const r = db.exec(`SELECT last_insert_rowid() as id`);
+    currentUserId = r[0].values[0][0];
+
+    db.run(`INSERT INTO fichas (user_id, competencias, horas_practica, institucion, titulo, anio_graduacion, descripcion, herramientas)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [currentUserId, JSON.stringify(comps), horas, institucion, titulo, anio, desc, JSON.stringify(herrs)]
+    );
+
+    saveDB();
+    localStorage.setItem('raices-uid', currentUserId);
+    loadDashboard();
+    showToast('¡Registro completado! Bienvenido 🎉', 'success');
+    goTo('screen-dashboard');
+  } catch(e) {
+    showToast('Error al guardar: ' + e.message, 'error');
+  }
+}
+
+// ══════════════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════════════
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+
+  if (!email || !pass) { showToast('Completa todos los campos', 'error'); return; }
+
+  const r = db.exec(`SELECT * FROM users WHERE email = '${email.replace(/'/g,"''")}'`);
+  if (!r.length || !r[0].values.length) { showToast('Correo no encontrado', 'error'); return; }
+
+  const cols = r[0].columns;
+  const vals = r[0].values[0];
+  const user = {};
+  cols.forEach((c,i) => user[c] = vals[i]);
+
+  if (user.password !== pass) { showToast('Contraseña incorrecta', 'error'); return; }
+
+  currentUserId = user.id;
+  localStorage.setItem('raices-uid', currentUserId);
+  loadDashboard();
+  showToast('¡Bienvenido de vuelta!', 'success');
+  goTo('screen-dashboard');
+}
+
+function showForgotModal() {
+  showModal('Recuperar Contraseña', 'Contacta al administrador en raiceslaborales@gmail.com para restablecer tu contraseña.', null);
+  document.getElementById('modal-confirm').style.display='none';
+  setTimeout(()=> document.getElementById('modal-confirm').style.display='', 3500);
+}
+
+// ══════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════
+function getUser() {
+  if (!currentUserId) return null;
+  const r = db.exec(`SELECT * FROM users WHERE id = ${currentUserId}`);
+  if (!r.length || !r[0].values.length) return null;
+  const cols = r[0].columns, vals = r[0].values[0], u = {};
+  cols.forEach((c,i) => u[c] = vals[i]);
+  return u;
+}
+
+function loadDashboard() {
+  const user = getUser();
+  if (!user) return;
+
+  document.getElementById('dash-name').textContent = user.nombre ? `${user.nombre} ${user.apellido}` : user.fullname;
+  document.getElementById('dash-specialty').textContent = user.specialties ? user.specialties.split(',')[0].trim() : 'Sin especialidad';
+
+  // Apps count
+  const appsR = db.exec(`SELECT COUNT(*) FROM aplicaciones WHERE user_id = ${currentUserId}`);
+  const appsCount = appsR[0]?.values[0][0] || 0;
+  document.getElementById('stat-apps').textContent = appsCount;
+  document.getElementById('stat-views').textContent = Math.floor(Math.random()*15) + appsCount;
+  document.getElementById('stat-match').textContent = appsCount > 0 ? Math.max(1, Math.floor(appsCount/2)) : 0;
+
+  // Filter relevant jobs
+  const specs = user.specialties ? user.specialties.split(',').map(s=>s.trim().toLowerCase()) : [];
+  const relevant = SAMPLE_JOBS.filter(j => specs.length === 0 || specs.some(s => j.specialty.toLowerCase().includes(s) || s.includes(j.specialty.toLowerCase())));
+  const others = SAMPLE_JOBS.filter(j => !relevant.includes(j));
+  const jobsToShow = [...relevant, ...others].slice(0,5);
+
+  const jobsList = document.getElementById('jobs-list');
+  jobsList.innerHTML = '';
+  jobsToShow.forEach(job => {
+    const div = document.createElement('div');
+    div.className = 'job-card';
+    div.onclick = () => showJobDetail(job);
+    div.innerHTML = `
+      <div class="job-company">${job.company}</div>
+      <div class="job-title">${job.title}</div>
+      <div class="job-meta">
+        <span class="job-tag">${job.type}</span>
+        <span class="job-tag">📍 ${job.location}</span>
+        <span class="job-tag">💰 ${job.salary}</span>
+      </div>
+    `;
+    jobsList.appendChild(div);
+  });
+
+  // My applications
+  loadMyApps();
+}
+
+function loadMyApps() {
+  const r = db.exec(`SELECT * FROM aplicaciones WHERE user_id = ${currentUserId} ORDER BY applied_at DESC`);
+  const myApps = document.getElementById('my-apps-list');
+  if (!r.length || !r[0].values.length) {
+    myApps.innerHTML = '<div style="text-align:center; padding:20px 20px 40px; color:rgba(255,255,255,0.3); font-size:0.85rem;">Aún no te has postulado a ninguna oferta.</div>';
+    return;
+  }
+  const cols = r[0].columns;
+  myApps.innerHTML = '';
+  r[0].values.forEach(vals => {
+    const app = {};
+    cols.forEach((c,i) => app[c] = vals[i]);
+    const div = document.createElement('div');
+    div.className = 'job-card';
+    div.style.cssText = 'border-left:3px solid var(--sand);';
+    div.innerHTML = `
+      <div class="job-company">${app.company}</div>
+      <div class="job-title">${app.job_title}</div>
+      <div class="job-meta">
+        <span class="job-tag" style="background:rgba(39,174,96,0.15); color:#7dda9a;">✓ ${app.status}</span>
+        <span class="job-tag">${new Date(app.applied_at).toLocaleDateString('es')}</span>
+      </div>
+    `;
+    myApps.appendChild(div);
+  });
+}
+
+// ══════════════════════════════════════════════
+//  JOB DETAIL
+// ══════════════════════════════════════════════
+function showJobDetail(job) {
+  currentJobId = job.id;
+  const content = document.getElementById('job-detail-content');
+
+  // Check if already applied
+  const r = db.exec(`SELECT id FROM aplicaciones WHERE user_id=${currentUserId} AND job_id=${job.id}`);
+  const applied = r.length && r[0].values.length;
+
+  content.innerHTML = `
+    <div style="margin-bottom:20px;">
+      <div style="font-size:0.75rem; color:var(--sand); letter-spacing:1px; text-transform:uppercase; font-weight:700;">${job.company}</div>
+      <h2 style="font-family:'Cinzel',serif; font-size:1.4rem; margin:6px 0;">${job.title}</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <span class="job-tag">${job.type}</span>
+        <span class="job-tag">📍 ${job.location}</span>
+        <span class="job-tag">💰 ${job.salary}</span>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div style="font-size:0.75rem; font-weight:700; letter-spacing:1px; color:var(--sand); text-transform:uppercase; margin-bottom:8px;">Descripción</div>
+      <p style="font-size:0.9rem; line-height:1.7; color:rgba(255,255,255,0.85);">${job.desc}</p>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div style="font-size:0.75rem; font-weight:700; letter-spacing:1px; color:var(--sand); text-transform:uppercase; margin-bottom:8px;">Requisitos</div>
+      <p style="font-size:0.9rem; line-height:1.7; color:rgba(255,255,255,0.85);">${job.req}</p>
+    </div>
+    ${applied ? '<div style="text-align:center; padding:12px; color:#7dda9a; font-weight:700; font-size:0.9rem;">✓ Ya te postulaste a esta oferta</div>' : ''}
+  `;
+
+  const applyBtn = document.getElementById('apply-btn');
+  if (applied) {
+    applyBtn.textContent = '✓ Postulación Enviada';
+    applyBtn.style.background = 'rgba(39,174,96,0.3)';
+    applyBtn.style.color = '#7dda9a';
+    applyBtn.disabled = true;
+  } else {
+    applyBtn.textContent = 'Postularme →';
+    applyBtn.style.background = 'var(--white)';
+    applyBtn.style.color = 'var(--navy)';
+    applyBtn.disabled = false;
+  }
+
+  goTo('screen-job-detail');
+}
+
+function applyToJob() {
+  const job = SAMPLE_JOBS.find(j => j.id === currentJobId);
+  if (!job) return;
+  showModal('Confirmar Postulación', `¿Deseas postularte a "${job.title}" en ${job.company}?`, () => {
+    try {
+      db.run(`INSERT OR IGNORE INTO aplicaciones (user_id, job_id, job_title, company) VALUES (?,?,?,?)`,
+        [currentUserId, job.id, job.title, job.company]);
+      saveDB();
+      showToast('¡Postulación enviada con éxito! ✓', 'success');
+      const btn = document.getElementById('apply-btn');
+      btn.textContent = '✓ Postulación Enviada';
+      btn.style.background = 'rgba(39,174,96,0.3)';
+      btn.style.color = '#7dda9a';
+      btn.disabled = true;
+      loadDashboard();
+    } catch(e) {
+      showToast('Error: ' + e.message, 'error');
+    }
+  });
+}
+
+// ══════════════════════════════════════════════
+//  FICHA VIEW
+// ══════════════════════════════════════════════
+function loadFichaView() {
+  const user = getUser();
+  if (!user) return;
+
+  const fr = db.exec(`SELECT * FROM fichas WHERE user_id = ${currentUserId}`);
+  const content = document.getElementById('ficha-view-content');
+
+  if (!fr.length || !fr[0].values.length) {
+    content.innerHTML = '<div style="text-align:center; padding:60px 20px; color:rgba(255,255,255,0.4); font-size:0.9rem;">Sin ficha técnica. Completa tu registro.</div>';
+    return;
+  }
+
+  const cols = fr[0].columns, vals = fr[0].values[0], f = {};
+  cols.forEach((c,i) => f[c] = vals[i]);
+
+  let comps = {};
+  try { comps = JSON.parse(f.competencias || '{}'); } catch(e) {}
+  let herrs = [];
+  try { herrs = JSON.parse(f.herramientas || '[]'); } catch(e) {}
+
+  const dotsHtml = (level) => {
+    let h = '';
+    for(let i=1;i<=5;i++) h += `<div style="width:10px;height:10px;border-radius:50%;background:${i<=level?'var(--sand)':'rgba(255,255,255,0.15)'};display:inline-block;margin:0 2px;"></div>`;
+    return h;
+  };
+
+  content.innerHTML = `
+    <div style="text-align:center; padding:28px 20px 20px; background:linear-gradient(135deg, var(--royal), var(--navy));">
+      <div class="avatar-circle" style="margin:0 auto 12px;">${(user.nombre||'?')[0].toUpperCase()}</div>
+      <div style="font-family:'Cinzel',serif; font-size:1.3rem;">${user.nombre} ${user.apellido}</div>
+      <div style="color:var(--sand); font-size:0.85rem; margin-top:4px;">${user.specialties || 'Sin especialidad'}</div>
+      ${f.institucion ? `<div style="font-size:0.8rem; color:rgba(255,255,255,0.5); margin-top:6px;">${f.institucion} • ${f.titulo || ''}</div>` : ''}
+    </div>
+    <div class="ficha-section">
+      <h3>Información de Contacto</h3>
+      <div style="font-size:0.88rem; line-height:2;">
+        📧 ${user.email || '—'}<br>
+        📱 ${user.telefono || '—'}<br>
+        📍 ${user.ciudad || '—'}
+      </div>
+    </div>
+    ${f.descripcion ? `
+    <div class="ficha-section">
+      <h3>Sobre Mí</h3>
+      <p style="font-size:0.88rem; line-height:1.7; color:rgba(255,255,255,0.8);">${f.descripcion}</p>
+    </div>` : ''}
+    ${Object.keys(comps).length ? `
+    <div class="ficha-section">
+      <h3>Competencias</h3>
+      ${Object.entries(comps).map(([k,v]) => `
+        <div class="comp-row">
+          <span class="comp-name">${k}</span>
+          <div>${dotsHtml(v)}</div>
+        </div>
+      `).join('')}
+    </div>` : ''}
+    ${f.horas_practica ? `
+    <div class="ficha-section">
+      <h3>Horas de Práctica</h3>
+      <div style="font-size:1.8rem; font-family:'Cinzel',serif; color:var(--sand);">${f.horas_practica} <span style="font-size:0.8rem; color:rgba(255,255,255,0.5);">horas</span></div>
+    </div>` : ''}
+    ${herrs.length ? `
+    <div class="ficha-section">
+      <h3>Herramientas & Software</h3>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">
+        ${herrs.map(h => `<span style="background:rgba(232,195,158,0.15); color:var(--sand); padding:5px 14px; border-radius:50px; font-size:0.82rem; font-weight:700;">${h}</span>`).join('')}
+      </div>
+    </div>` : ''}
+  `;
+}
+
+// ══════════════════════════════════════════════
+//  PROFILE
+// ══════════════════════════════════════════════
+function loadProfile() {
+  const user = getUser();
+  if (!user) return;
+  const name = user.nombre ? `${user.nombre} ${user.apellido}` : user.fullname;
+  document.getElementById('profile-avatar').textContent = (user.nombre || user.fullname || '?')[0].toUpperCase();
+  document.getElementById('profile-name-display').textContent = name;
+  document.getElementById('profile-role-display').textContent = user.specialties || 'Sin especialidad';
+}
+
+function goToEditProfile() {
+  const user = getUser();
+  if (!user) return;
+  document.getElementById('edit-nombre').value = user.nombre || '';
+  document.getElementById('edit-apellido').value = user.apellido || '';
+  document.getElementById('edit-email').value = user.email || '';
+  document.getElementById('edit-tel').value = user.telefono || '';
+  document.getElementById('edit-ciudad').value = user.ciudad || '';
+  goTo('screen-edit-profile');
+}
+
+function saveProfile() {
+  const nombre = document.getElementById('edit-nombre').value.trim();
+  const apellido = document.getElementById('edit-apellido').value.trim();
+  const email = document.getElementById('edit-email').value.trim();
+  const tel = document.getElementById('edit-tel').value.trim();
+  const ciudad = document.getElementById('edit-ciudad').value.trim();
+
+  if (!nombre || !apellido || !email) { showToast('Completa los campos requeridos', 'error'); return; }
+
+  db.run(`UPDATE users SET nombre=?, apellido=?, email=?, telefono=?, ciudad=?, fullname=? WHERE id=?`,
+    [nombre, apellido, email, tel, ciudad, `${nombre} ${apellido}`, currentUserId]);
+  saveDB();
+  loadProfile();
+  loadDashboard();
+  showToast('Perfil actualizado ✓', 'success');
+  goBack();
+}
+
+function showChangePassModal() {
+  // Create inline modal for password change
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay active';
+  overlay.innerHTML = `
+    <div class="modal-box">
+      <h3>Cambiar Contraseña</h3>
+      <div style="margin-bottom:12px;">
+        <input type="password" id="cp-current" placeholder="Contraseña actual" style="width:100%; padding:10px 14px; border:1.5px solid #ddd; border-radius:8px; font-family:'Lato',sans-serif; outline:none; margin-bottom:8px;">
+        <input type="password" id="cp-new" placeholder="Nueva contraseña (mín. 6)" style="width:100%; padding:10px 14px; border:1.5px solid #ddd; border-radius:8px; font-family:'Lato',sans-serif; outline:none; margin-bottom:8px;">
+        <input type="password" id="cp-new2" placeholder="Confirmar nueva contraseña" style="width:100%; padding:10px 14px; border:1.5px solid #ddd; border-radius:8px; font-family:'Lato',sans-serif; outline:none;">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline btn-sm" onclick="this.closest('.modal-overlay').remove()">Cancelar</button>
+        <button class="btn btn-navy btn-sm" onclick="doChangePass(this)">Guardar</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+}
+
+function doChangePass(btn) {
+  const overlay = btn.closest('.modal-overlay');
+  const curr = overlay.querySelector('#cp-current').value;
+  const newP = overlay.querySelector('#cp-new').value;
+  const newP2 = overlay.querySelector('#cp-new2').value;
+  const user = getUser();
+  if (curr !== user.password) { showToast('Contraseña actual incorrecta', 'error'); return; }
+  if (newP.length < 6) { showToast('La nueva contraseña debe tener mínimo 6 caracteres', 'error'); return; }
+  if (newP !== newP2) { showToast('Las contraseñas no coinciden', 'error'); return; }
+  db.run(`UPDATE users SET password=? WHERE id=?`, [newP, currentUserId]);
+  saveDB();
+  overlay.remove();
+  showToast('Contraseña actualizada ✓', 'success');
+}
+
+function showAbout() {
+  showModal(
+    'Raíces Laborales v1.0',
+    'Plataforma de Inserción Laboral Juvenil. Conectamos talento técnico con oportunidades reales. Desarrollado para jóvenes profesionales y técnicos en Venezuela.',
+    null
+  );
+  document.getElementById('modal-confirm').style.display='none';
+  setTimeout(()=> document.getElementById('modal-confirm').style.display='', 4000);
+}
+
+function confirmLogout() {
+  showModal('Cerrar Sesión', '¿Estás seguro que deseas cerrar sesión?', () => {
+    currentUserId = null;
+    localStorage.removeItem('raices-uid');
+    document.getElementById('login-email').value = '';
+    document.getElementById('login-pass').value = '';
+    screenHistory = ['screen-landing'];
+    goTo('screen-landing');
+    showToast('Sesión cerrada');
+  });
+}
+
+// Override goTo for edit-profile to pre-fill
+const originalGoTo = goTo;
+window.goToEditProfile = function() {
+  goToEditProfile();
+};
+
+// Make edit profile button functional
+document.querySelector('[onclick="goTo(\'screen-edit-profile\')"]').onclick = () => goToEditProfile();
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  initDB().catch(e => {
+    console.error('DB init error:', e);
+    document.getElementById('loading-overlay').classList.add('hide');
+    showToast('Error al inicializar BD', 'error');
+  });
+});
+
+// Prevent back gesture from breaking app
+window.addEventListener('popstate', e => e.preventDefault());
+</script>
+</body>
+</html>
